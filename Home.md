@@ -197,3 +197,181 @@ These results suggest that some reads originating from other chromosomes may hav
 The whole-genome reference provided additional locations for these reads to align, resulting in fewer additional alignments and a lower mismatch rate.
 
 However, these statistics alone do not prove which individual reads were mismapped. I will investigate the consequences further by comparing the chromosome 9 structural variant calls from the original lab with the calls generated using the whole-genome alignment.
+
+## Step 2: Structural Variant Calling (cuteSV)
+
+### Commands
+
+For this step, I used cuteSV to identify structural variants from the whole-genome Cher Brave alignment generated in Step 1.
+
+I followed the instructor's original cuteSV workflow, keeping the same structural variant calling parameters.
+
+**Input BAM:**
+
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2/CherBrave3.bam`
+
+**Reference genome:**
+
+`/lustre/isaac24/proj/UTK0505/module3_data/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta`
+
+**Working directory:**
+
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/`
+
+I first examined the original cuteSV script provided by the instructor:
+
+```bash
+cat /lustre/isaac24/proj/UTK0505/module3_data/analyses/03_cutesv/cutesv.qsh
+```
+
+I initially attempted to create my own script using a heredoc and Nano. However, the first file was empty, and the second attempt had formatting problems that combined commands onto the same lines.
+
+I identified these problems by checking the file size, line count, and contents using `ls`, `wc`, and `nl`.
+
+To correct this, I copied the instructor's original script into my exam directory:
+
+```bash
+cp --backup=numbered /lustre/isaac24/proj/UTK0505/module3_data/analyses/03_cutesv/cutesv.qsh /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/cutesv.qsh
+```
+
+This also preserved a backup of my incorrectly formatted script.
+
+I then moved into my cuteSV working directory:
+
+```bash
+cd /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv
+```
+
+I updated the BAM input path:
+
+```bash
+sed -i 's@/lustre/isaac24/proj/UTK0505/mstaton1/module3/02_minimap2/@/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2/@' cutesv.qsh
+```
+
+I verified the change using:
+
+```bash
+grep 'for BAM' cutesv.qsh
+```
+
+Next, I corrected the reference genome path:
+
+```bash
+sed -i 's@/lustre/isaac24/proj/UTK0505/module3_data/AppSpring_1.0.0_Hap1.Chr.fasta@/lustre/isaac24/proj/UTK0505/module3_data/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta@' cutesv.qsh
+```
+
+I verified the reference path using:
+
+```bash
+grep 'AppSpring_1.0.0_Hap1.Chr.fasta' cutesv.qsh
+```
+
+I updated the Slurm partition, time limit, and email address:
+
+```bash
+sed -i -e 's/--partition=short/--partition=campus/' -e 's/--qos=short/--qos=campus/' -e 's/--time=1:00:00/--time=12:00:00/' -e 's/mstaton1@utk.edu/sydareev@vols.utk.edu/' cutesv.qsh
+```
+
+I checked the Slurm settings:
+
+```bash
+grep '^#SBATCH' cutesv.qsh
+```
+
+I also added a memory allocation of 48 GB:
+
+```bash
+sed -i '/^#SBATCH --cpus-per-task=8$/a #SBATCH --mem=48G' cutesv.qsh
+```
+
+The longer runtime and additional memory were requested to accommodate the whole-genome analysis. The cuteSV variant-calling parameters were not changed.
+
+### Final cuteSV Script
+
+The completed script is saved at:
+
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/cutesv.qsh`
+
+```bash
+#!/bin/bash
+#SBATCH --job-name cutesv
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=48G
+#SBATCH -A ISAAC-UTK0505
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=12:00:00
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=sydareev@vols.utk.edu
+
+# Activate the conda environment
+eval "$(conda shell.bash hook)"
+conda activate svs
+
+# Run cuteSV on the whole-genome BAM
+for BAM in /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2/*bam
+do
+
+  SAMPLE="${BAM##*/}"
+  SAMPLE="${SAMPLE%.bam}"
+
+  echo $SAMPLE
+
+  # Create a working directory for cuteSV
+  mkdir -p ${SAMPLE}_workdir
+
+  cuteSV \
+  $BAM \
+  /lustre/isaac24/proj/UTK0505/module3_data/reference_genome/AppSpring_1.0.0_Hap1.Chr.fasta \
+  $SAMPLE.vcf \
+  ${SAMPLE}_workdir \
+  --max_cluster_bias_INS 1000 \
+  --diff_ratio_merging_INS 0.9 \
+  --max_cluster_bias_DEL 1000 \
+  --diff_ratio_merging_DEL 0.5 \
+  --genotype \
+  --threads 8
+
+done
+```
+
+I checked the script for Bash syntax errors:
+
+```bash
+bash -n cutesv.qsh && echo "Script syntax check passed"
+```
+
+The script passed the syntax check.
+
+I submitted the job using:
+
+```bash
+sbatch cutesv.qsh
+```
+
+Slurm assigned job ID `6593873`.
+
+I checked its status using:
+
+```bash
+squeue -j 6593873
+```
+
+The job was initially pending while waiting for computing resources.
+
+### Results
+
+The cuteSV analysis has been submitted, but the results have not yet been verified.
+
+**Expected output VCF:**
+
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.vcf`
+
+**cuteSV working directory:**
+
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3_workdir/`
+
+Once the analysis finishes, I will verify the VCF and generate structural variant statistics using SURVIVOR, following the course lab workflow.
+
+I will then compare the chromosome 9 structural variant calls from the original lab with the chromosome 9 calls obtained from the whole-genome alignment.
