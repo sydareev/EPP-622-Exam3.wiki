@@ -469,3 +469,112 @@ The statistics include calls from all size categories reported by SURVIVOR, incl
 
 Translocation calls are included in SURVIVOR's `0-50bp` category, but this does not mean that these rearrangements are necessarily shorter than 50 bp.
 
+## Step 4: Comparison of Chromosome 9 and Whole-Genome Results
+
+### Commands
+
+For this comparison, I used the original chromosome 9 alignment and structural variant statistics provided in the instructor's shared lab directory.
+
+I compared those results with the whole-genome alignment and structural variant statistics generated for this exam.
+
+**Original chromosome 9 BAM:**
+
+`/lustre/isaac24/proj/UTK0505/module3_data/analyses/02_minimap2/CherBrave3.bam`
+
+**Original chromosome 9 mapping statistics:**
+
+`/lustre/isaac24/proj/UTK0505/module3_data/analyses/02_minimap2/CherBrave3.stats.txt`
+
+**Original chromosome 9 VCF:**
+
+`/lustre/isaac24/proj/UTK0505/module3_data/analyses/03_cutesv/CherBrave3.vcf`
+
+**Original chromosome 9 VCF statistics:**
+
+`/lustre/isaac24/proj/UTK0505/module3_data/analyses/03_cutesv/CherBrave3.vcf.stats.txt`
+
+I examined the original chromosome 9 SV statistics using:
+
+```bash
+cat /lustre/isaac24/proj/UTK0505/module3_data/analyses/03_cutesv/CherBrave3.vcf.stats.txt
+```
+
+I also examined the alignment records assigned to chromosome 9 in the original lab BAM:
+
+```bash
+samtools idxstats /lustre/isaac24/proj/UTK0505/module3_data/analyses/02_minimap2/CherBrave3.bam | head -n 12
+```
+
+To compare this with the whole-genome alignment, I ran:
+
+```bash
+samtools idxstats /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2/CherBrave3.bam | grep 'AppSpring_1.0.0_Hap1_Chr09'
+```
+
+I used the SURVIVOR statistics generated in Step 3 to compare the structural variant calls.
+
+### Results
+
+#### Mapping Statistics Comparison
+
+| Statistic | Chromosome 9 only | Whole genome |
+|---|---:|---:|
+| Total reads | 2,172,689 | 2,172,689 |
+| Mapped reads | 1,947,086 | 2,170,659 |
+| Mapping percentage | 89.62% | 99.91% |
+| Unmapped reads | 225,603 | 2,030 |
+| Reads with mapping quality 0 | 10,973 | 2,101 |
+| Non-primary alignments | 6,204,293 | 1,255,712 |
+| Supplementary alignments | 4,331,364 | 734,111 |
+| Mismatch error rate | 12.35% | 4.92% |
+| Average read length | 14,866 bp | 14,866 bp |
+
+The whole-genome alignment had a higher mapping percentage, fewer unmapped reads, fewer additional alignments, and a lower mismatch error rate.
+
+#### Chromosome 9 Alignment Records
+
+| Statistic | Chr 9-only alignment | Whole-genome alignment |
+|---|---:|---:|
+| Chromosome 9 length | 96,476,405 bp | 96,476,405 bp |
+| Mapped alignment records on Chr 9 | 12,482,743 | 311,474 |
+
+The number of mapped alignment records assigned to chromosome 9 decreased by approximately 97.5%.
+
+These counts include primary, secondary, and supplementary alignments, so they should not be interpreted as unique read counts.
+
+#### Structural Variant Comparison
+
+| SV type | Chr 9 only (lab) | Chr 9 from whole genome | Difference | Percent reduction |
+|---|---:|---:|---:|---:|
+| Deletions (DEL) | 15,608 | 3,349 | -12,259 | 78.5% |
+| Insertions (INS) | 13,754 | 2,573 | -11,181 | 81.3% |
+| Duplications (DUP) | 529 | 13 | -516 | 97.5% |
+| Inversions (INV) | 204 | 19 | -185 | 90.7% |
+| Translocations (TRA) | 0 | 84 | +84 | N/A |
+| **Total** | **30,095** | **6,038** | **-24,057** | **79.9%** |
+
+The chromosome 9-only analysis reported 30,095 SV calls. When the reads were mapped against the complete reference genome, only 6,038 calls were assigned to chromosome 9.
+
+This represents a reduction of approximately 79.9%.
+
+### Initial Interpretation
+
+The chromosome 9-only alignment produced several statistics that appear suspicious when compared with the whole-genome results.
+
+One of the biggest red flags is that 89.62% of reads mapped when chromosome 9 was the only reference available, even though chromosome 9 represents only a fraction of the complete genome.
+
+The chromosome 9-only analysis also had substantially more non-primary and supplementary alignments and a higher mismatch error rate.
+
+When the complete reference was available, the number of alignment records assigned to chromosome 9 decreased from 12,482,743 to 311,474.
+
+This suggests that many reads originating from other chromosomes may have been incorrectly aligned to chromosome 9 when the rest of the genome was unavailable.
+
+The number of chromosome 9 structural variant calls also decreased by 79.9%. This is consistent with the possibility that mismapped reads contributed to misleading SV calls in the original analysis.
+
+The largest proportional reductions were observed for duplications and inversions.
+
+However, the difference in SV counts does not necessarily mean that every call lost between the analyses was a false positive. The available reference can affect both the placement of alignments and the ability of cuteSV to detect variants.
+
+Interestingly, the whole-genome alignment also identified 84 candidate translocation calls assigned to chromosome 9, compared with zero in the original analysis. This may be because the complete reference allows alignments involving different chromosomes to be identified.
+
+Overall, these results show that the choice of reference genome can substantially affect both read alignment and structural variant detection.
