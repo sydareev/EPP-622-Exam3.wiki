@@ -362,9 +362,23 @@ The job was initially pending while waiting for computing resources.
 
 ### Results
 
-The cuteSV analysis has been submitted, but the results have not yet been verified.
+The cuteSV job (6593873) completed successfully with an exit code of 0:0.
 
-**Expected output VCF:**
+I verified the job status and output files using:
+
+```bash
+sacct -j 6593873 --format=JobID,JobName,State,Elapsed,ExitCode
+
+ls -lh /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/
+
+cat /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/slurm-6593873.out
+```
+
+The Slurm runtime was 2 minutes and 14 seconds, while cuteSV reported 84.99 seconds of processing time.
+
+The log confirmed that 11 reference chromosomes were processed and that the results were written to the output VCF. The VCF was approximately 88 MB.
+
+**Confirmed output VCF:**
 
 `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.vcf`
 
@@ -372,9 +386,11 @@ The cuteSV analysis has been submitted, but the results have not yet been verifi
 
 `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3_workdir/`
 
-Once the analysis finishes, I will verify the VCF and generate structural variant statistics using SURVIVOR, following the course lab workflow.
+**Slurm output log:**
 
-I will then compare the chromosome 9 structural variant calls from the original lab with the chromosome 9 calls obtained from the whole-genome alignment.
+`/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/slurm-6593873.out`
+
+The structural variant statistics generated from this VCF are documented in Step 3.
 
 ## Step 3: Structural Variant Statistics (SURVIVOR)
 
