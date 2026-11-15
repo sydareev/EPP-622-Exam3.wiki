@@ -375,3 +375,97 @@ The cuteSV analysis has been submitted, but the results have not yet been verifi
 Once the analysis finishes, I will verify the VCF and generate structural variant statistics using SURVIVOR, following the course lab workflow.
 
 I will then compare the chromosome 9 structural variant calls from the original lab with the chromosome 9 calls obtained from the whole-genome alignment.
+
+## Step 3: Structural Variant Statistics (SURVIVOR)
+
+### Commands
+
+After cuteSV completed, I generated statistics for the whole-genome VCF using SURVIVOR. I followed the same SURVIVOR method used in the original structural variant lab.
+
+I activated my Conda environment and moved into the cuteSV directory:
+
+```bash
+conda activate svs
+
+cd /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv
+```
+
+I generated whole-genome structural variant statistics using:
+
+```bash
+SURVIVOR stats CherBrave3.vcf -1 -1 -1 CherBrave3.vcf.stats.txt
+```
+
+The three `-1` arguments disable the minimum SV size, maximum SV size, and minimum read support filters.
+
+I examined the statistics file:
+
+```bash
+cat CherBrave3.vcf.stats.txt
+```
+
+Next, I extracted chromosome 9 calls from the whole-genome VCF using bcftools:
+
+```bash
+bcftools view -t AppSpring_1.0.0_Hap1_Chr09 -Ov -o CherBrave3.Chr09.vcf CherBrave3.vcf
+```
+
+This created a separate VCF containing records assigned to chromosome 9 while preserving the VCF header.
+
+I then generated statistics for this chromosome 9 VCF using the same SURVIVOR parameters:
+
+```bash
+SURVIVOR stats CherBrave3.Chr09.vcf -1 -1 -1 CherBrave3.Chr09.vcf.stats.txt
+```
+
+I examined the resulting statistics:
+
+```bash
+cat CherBrave3.Chr09.vcf.stats.txt
+```
+
+### Results
+
+SURVIVOR reported 77,886 structural variant calls across the complete genome.
+
+**Whole-genome structural variant counts:**
+
+| SV type | Number of calls |
+|---|---:|
+| Deletions (DEL) | 41,156 |
+| Insertions (INS) | 33,394 |
+| Duplications (DUP) | 174 |
+| Inversions (INV) | 334 |
+| Translocations (TRA) | 2,828 |
+| **Total** | **77,886** |
+
+Deletions and insertions accounted for the majority of structural variant calls.
+
+The whole-genome analysis also reported 2,828 candidate translocation calls. These should not automatically be considered validated biological rearrangements.
+
+**Chromosome 9 structural variant counts from the whole-genome alignment:**
+
+| SV type | Number of calls |
+|---|---:|
+| Deletions (DEL) | 3,349 |
+| Insertions (INS) | 2,573 |
+| Duplications (DUP) | 13 |
+| Inversions (INV) | 19 |
+| Translocations (TRA) | 84 |
+| **Total** | **6,038** |
+
+The chromosome 9 SV counts were calculated from the whole-genome alignment, not from the original chromosome 9-only BAM.
+
+**Output files:**
+
+| Output | Full path |
+|---|---|
+| Whole-genome VCF | `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.vcf` |
+| Whole-genome SV statistics | `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.vcf.stats.txt` |
+| Chromosome 9 VCF | `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.Chr09.vcf` |
+| Chromosome 9 SV statistics | `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/03_cutesv/CherBrave3.Chr09.vcf.stats.txt` |
+
+The statistics include calls from all size categories reported by SURVIVOR, including calls smaller than 50 bp.
+
+Translocation calls are included in SURVIVOR's `0-50bp` category, but this does not mean that these rearrangements are necessarily shorter than 50 bp.
+
