@@ -454,6 +454,62 @@ The whole-genome analysis also identified 84 candidate translocation calls assig
 
 These differences suggest that the reference genome has a substantial effect on both read alignment and SV detection. However, the reduction in SV calls doesn't prove that every call lost between the two analyses was a false positive.
 
+#### Structural Variant Size-Class Statistics
+
+I also examined the SURVIVOR statistics for each VCF to compare the distribution of structural variants across different size classes.
+
+**Original Chromosome 9-Only Analysis (Lab)**
+
+| SV Size | DEL | DUP | INV | INS | TRA | UNK | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0–50 bp | 3,892 | 0 | 3 | 3,836 | 0 | 0 | 7,731 |
+| 50–100 bp | 3,110 | 0 | 4 | 3,030 | 0 | 0 | 6,144 |
+| 100–1,000 bp | 5,529 | 104 | 57 | 4,115 | 0 | 0 | 9,805 |
+| 1,000–10,000 bp | 2,411 | 338 | 73 | 2,712 | 0 | 0 | 5,534 |
+| >10,000 bp | 666 | 87 | 67 | 61 | 0 | 0 | 881 |
+| **Total** | **15,608** | **529** | **204** | **13,754** | **0** | **0** | **30,095** |
+
+**Whole-Genome Analysis**
+
+| SV Size | DEL | DUP | INV | INS | TRA | UNK | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0–50 bp | 14,986 | 0 | 0 | 12,933 | 2,828 | 0 | 30,747 |
+| 50–100 bp | 9,232 | 0 | 0 | 8,181 | 0 | 0 | 17,413 |
+| 100–1,000 bp | 9,570 | 8 | 103 | 8,405 | 0 | 0 | 18,086 |
+| 1,000–10,000 bp | 5,589 | 79 | 97 | 3,731 | 0 | 0 | 9,496 |
+| >10,000 bp | 1,779 | 87 | 134 | 144 | 0 | 0 | 2,144 |
+| **Total** | **41,156** | **174** | **334** | **33,394** | **2,828** | **0** | **77,886** |
+
+**Chromosome 9 Extracted from Whole-Genome Analysis**
+
+| SV Size | DEL | DUP | INV | INS | TRA | UNK | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0–50 bp | 1,217 | 0 | 0 | 1,009 | 84 | 0 | 2,310 |
+| 50–100 bp | 715 | 0 | 0 | 630 | 0 | 0 | 1,345 |
+| 100–1,000 bp | 779 | 1 | 5 | 636 | 0 | 0 | 1,421 |
+| 1,000–10,000 bp | 489 | 6 | 7 | 283 | 0 | 0 | 785 |
+| >10,000 bp | 149 | 6 | 7 | 15 | 0 | 0 | 177 |
+| **Total** | **3,349** | **13** | **19** | **2,573** | **84** | **0** | **6,038** |
+
+**Size-Class Comparison**
+
+| SV Size | Chr 9 Only (Lab) | Chr 9 From Whole Genome | Percent Reduction |
+|---|---:|---:|---:|
+| 0–50 bp | 7,731 | 2,310 | 70.1% |
+| 50–100 bp | 6,144 | 1,345 | 78.1% |
+| 100–1,000 bp | 9,805 | 1,421 | 85.5% |
+| 1,000–10,000 bp | 5,534 | 785 | 85.8% |
+| >10,000 bp | 881 | 177 | 79.9% |
+| **Total** | **30,095** | **6,038** | **79.9%** |
+
+The number of SV calls on chromosome 9 decreased across every size class when the complete reference genome was used. The largest proportional reductions were in the 1,000–10,000 bp (85.8%) and 100–1,000 bp (85.5%) categories.
+
+The most common size class also changed. In the chromosome 9-only analysis, the 100–1,000 bp category contained the most SV calls (9,805). After mapping to the whole genome, the 0–50 bp category contained the most calls on chromosome 9 (2,310). This suggests that the choice of reference affected both the number and size distribution of detected structural variants.
+
+SURVIVOR also placed the translocation calls in the 0–50 bp category. However, this classification should not be interpreted as indicating that the translocations themselves were less than 50 bp long.
+
+As with the overall reduction in SV calls, these differences suggest that mismapping may have contributed to the original results, but they do not establish which individual calls were incorrect.
+
 ### Directory Structure
 
 The following directory structure shows the files generated during the whole-genome alignment and structural variant analysis.
