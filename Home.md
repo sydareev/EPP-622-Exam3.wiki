@@ -65,14 +65,11 @@ I created a Slurm script named `minimap2.qsh` to align the reads, sort and index
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=sydareev@vols.utk.edu
 
-# Activate the conda environment
 eval "$(conda shell.bash hook)"
 conda activate svs
 
-# Move to the alignment directory
 cd /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2
 
-# Align the trimmed Cher Brave reads to the whole genome
 for FASTQ in /lustre/isaac24/proj/UTK0505/sydareev/module3/CherBrave3.trimmed.fq.gz
 do
   SAMPLE="${FASTQ##*/}"
@@ -86,7 +83,6 @@ do
   | samtools sort -@ 7 -m 6G -O BAM \
   -o $SAMPLE.bam
 
-  # Index the BAM and generate mapping statistics
   samtools index $SAMPLE.bam
   samtools stats $SAMPLE.bam > $SAMPLE.stats.txt
   samtools coverage $SAMPLE.bam > $SAMPLE.coverage.txt
@@ -238,11 +234,9 @@ The completed script is saved at:
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=sydareev@vols.utk.edu
 
-# Activate the conda environment
 eval "$(conda shell.bash hook)"
 conda activate svs
 
-# Run cuteSV on the whole-genome BAM
 for BAM in /lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/02_minimap2/*bam
 do
   SAMPLE="${BAM##*/}"
@@ -250,7 +244,6 @@ do
 
   echo $SAMPLE
 
-  # Create a working directory for cuteSV
   mkdir -p ${SAMPLE}_workdir
 
   cuteSV \
