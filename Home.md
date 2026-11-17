@@ -470,9 +470,9 @@ The chromosome 9-only analysis reported 30,095 SV calls, while the whole-genome 
 
 Deletions decreased from 15,608 to 3,349, insertions from 13,754 to 2,573, duplications from 529 to 13, and inversions from 204 to 19. The largest proportional decrease was in duplications, which dropped by 97.5%.
 
-I think this supports the idea that mismapping contributed to the unexpectedly high number of SV calls in the chromosome 9-only analysis. If reads from different chromosomes are incorrectly aligned to the same reference chromosome, cuteSV may interpret some of the resulting alignment differences as structural variants.
+I think this supports the idea that mismapping contributed to the unexpectedly high number of SV calls in the chromosome 9 analysis. If reads from different chromosomes are incorrectly aligned to the same reference chromosome, cuteSV may interpret some of the resulting alignment differences as structural variants.
 
-Interestingly, the whole-genome analysis also identified 84 candidate translocation calls assigned to chromosome 9, compared with zero in the original analysis. This makes sense because a complete reference provides other chromosomes against which interchromosomal rearrangements can be identified.
+The whole-genome analysis also identified 84 candidate translocation calls assigned to chromosome 9, compared with zero in the original analysis. This makes sense because a complete reference provides other chromosomes against which interchromosomal rearrangements can be identified.
 
 However, I don't think we can assume that every SV call lost in the whole-genome analysis was incorrect. Changing the reference also changes how reads align, which can affect whether a variant is detected. We would need additional evidence to determine which calls represent real biological variation.
 
@@ -483,5 +483,3 @@ One situation where a partial reference might be necessary is when studying a no
 I do think this level of mismapping could lead to incorrect biological conclusions, especially if the goal were to identify structural variation associated with an important phenotype. For example, if I were investigating differences between virulent and avirulent pathogen isolates, incorrectly mapped reads might make it appear that one isolate had a deletion, duplication, or other rearrangement that wasn't actually present. That could lead me to prioritize the wrong candidate gene or genomic region.
 
 At the same time, I don't think a partial reference would make an entire analysis useless. It would depend on the question being asked and how confidently the reads could be mapped. I would be more comfortable interpreting variants within well-supported, uniquely mapped regions than making conclusions about genome-wide structural variation.
-
-Overall, this exam showed me how much the reference genome can influence downstream results. The chromosome 9-only alignment initially appeared to map a large proportion of the reads, but the whole-genome comparison revealed several reasons to question those results. I think the biggest lesson is that a high mapping percentage or a large number of variant calls doesn't necessarily mean the analysis is accurate. Those results need to be evaluated in the context of the reference being used.
