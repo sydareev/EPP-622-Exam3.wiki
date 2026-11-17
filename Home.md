@@ -454,6 +454,37 @@ The whole-genome analysis also identified 84 candidate translocation calls assig
 
 These differences suggest that the reference genome has a substantial effect on both read alignment and SV detection. However, the reduction in SV calls doesn't prove that every call lost between the two analyses was a false positive.
 
+### Directory Structure
+
+The following directory structure shows the files generated during the whole-genome alignment and structural variant analysis.
+
+**Working directory:** `/lustre/isaac24/proj/UTK0505/sydareev/analyses/test3_sv_wholegenome/`
+
+```text
+.
+├── 02_minimap2
+│   ├── CherBrave3.bam
+│   ├── CherBrave3.bam.bai
+│   ├── CherBrave3.coverage.txt
+│   ├── CherBrave3.stats.txt
+│   └── minimap2.qsh
+└── 03_cutesv
+    ├── CherBrave3.Chr09.vcf
+    ├── CherBrave3.Chr09.vcf.stats.txt
+    ├── CherBrave3.Chr09.vcf.stats.txt_CHR
+    ├── CherBrave3.Chr09.vcf.stats.txtsupport
+    ├── CherBrave3.vcf
+    ├── CherBrave3.vcf.stats.txt
+    ├── CherBrave3.vcf.stats.txt_CHR
+    ├── CherBrave3.vcf.stats.txtsupport
+    ├── CherBrave3_workdir
+    ├── cutesv.qsh
+    ├── cutesv.qsh.~1~
+    └── slurm-6593873.out
+
+3 directories, 16 files
+```
+
 ## Reflection
 
 ### Mapping Statistics
